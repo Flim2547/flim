@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบรายรับ-รายจ่าย</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .balance-section {
+            padding: 30px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            text-align: center;
+        }
+
+        .balance {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .balance.positive {
+            color: #27ae60;
+        }
+
+        .balance.negative {
+            color: #e74c3c;
+        }
+
+        .summary {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 15px;
+            min-width: 120px;
+        }
+
+        .summary-item h3 {
+            color: #2c3e50;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .summary-item .amount {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .income {
+            color: #27ae60;
+        }
+
+        .expense {
+            color: #e74c3c;
+        }
+
+        .form-section {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .transactions-section {
+            padding: 30px;
+        }
+
+        .transactions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .transactions-header h2 {
+            color: #2c3e50;
+            font-size: 1.8em;
+        }
+
+        .filter-select {
+            padding: 8px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 25px;
+            background: white;
+        }
+
+        .transaction-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+        }
+
+        .transaction-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .transaction-item.income {
+            border-left-color: #27ae60;
+        }
+
+        .transaction-item.expense {
+            border-left-color: #e74c3c;
+        }
+
+        .transaction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .transaction-amount {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .transaction-amount.income {
+            color: #27ae60;
+        }
+
+        .transaction-amount.expense {
+            color: #e74c3c;
+        }
+
+        .transaction-category {
+            background: #ecf0f1;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: #7f8c8d;
+        }
+
+        .transaction-description {
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .transaction-date {
+            font-size: 0.85em;
+            color: #95a5a6;
+            margin-top: 5px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .no-transactions {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .balance {
+                font-size: 2em;
+            }
+            
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 ระบบรายรับ-รายจ่าย</h1>
+            <p>จัดการการเงินของคุณอย่างง่ายดาย</p>
+        </div>
+
+        <div class="balance-section">
+            <h2>ยอดคงเหลือ</h2>
+            <div class="balance" id="totalBalance">฿0.00</div>
+            
+            <div class="summary">
+                <div class="summary-item">
+                    <h3>รายรับทั้งหมด</h3>
+                    <div class="amount income" id="totalIncome">฿0.00</div>
+                </div>
+                <div class="summary-item">
+                    <h3>รายจ่ายทั้งหมด</h3>
+                    <div class="amount expense" id="totalExpense">฿0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2 style="margin-bottom: 20px; color: #2c3e50;">เพิ่มรายการใหม่</h2>
+            <form id="transactionForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="type">ประเภท</label>
+                        <select id="type" required>
+                            <option value="">เลือกประเภท</option>
+                            <option value="income">รายรับ</option>
+                            <option value="expense">รายจ่าย</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount">จำนวนเงิน (บาท)</label>
+                        <input type="number" id="amount" step="0.01" min="0" required placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">หมวดหมู่</label>
+                        <select id="category" required>
+                            <option value="">เลือกหมวดหมู่</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">วันที่</label>
+                        <input type="date" id="date" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">รายละเอียด</label>
+                    <textarea id="description" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติม (ไม่บังคับ)"></textarea>
+                </div>
+
+                <button type="submit" class="btn">เพิ่มรายการ</button>
+            </form>
+        </div>
+
+        <div class="transactions-section">
+            <div class="transactions-header">
+                <h2>รายการทั้งหมด</h2>
+                <select class="filter-select" id="filterType">
+                    <option value="all">ทั้งหมด</option>
+                    <option value="income">รายรับ</option>
+                    <option value="expense">รายจ่าย</option>
+                </select>
+            </div>
+            <div id="transactionsList">
+                <div class="no-transactions">
+                    ยังไม่มีรายการใดๆ เริ่มต้นโดยการเพิ่มรายการใหม่
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลหมวดหมู่
+        const categories = {
+            income: [
+                'เงินเดือน',
+                'โบนัส',
+                'ค่าคอมมิชชั่น',
+                'ดอกเบี้ย',
+                'เงินปันผล',
+                'รายได้เสริม',
+                'ขายของ',
+                'อื่นๆ'
+            ],
+            expense: [
+                'อาหาร',
+                'เครื่องดื่ม',
+                'ค่าเดินทาง',
+                'ค่าน้ำมัน',
+                'ช้อปปิ้ง',
+                'ความบันเทิง',
+                'สุขภาพ',
+                'การศึกษา',
+                'ค่าใช้จ่ายบ้าน',
+                'ประกันภัย',
+                'อื่นๆ'
+            ]
+        };
+
+        // ตัวแปรเก็บข้อมูล
+        let transactions = [];
+        let currentId = 1;
+
+        // Elements
+        const typeSelect = document.getElementById('type');
+        const categorySelect = document.getElementById('category');
+        const form = document.getElementById('transactionForm');
+        const transactionsList = document.getElementById('transactionsList');
+        const filterType = document.getElementById('filterType');
+        const totalBalance = document.getElementById('totalBalance');
+        const totalIncome = document.getElementById('totalIncome');
+        const totalExpense = document.getElementById('totalExpense');
+
+        // ตั้งค่าวันที่เป็นวันปัจจุบัน
+        document.getElementById('date').valueAsDate = new Date();
+
+        // อัพเดทหมวดหมู่เมื่อเปลี่ยนประเภท
+        typeSelect.addEventListener('change', function() {
+            const selectedType = this.value;
+            categorySelect.innerHTML = '<option value="">เลือกหมวดหมู่</option>';
+            
+            if (selectedType && categories[selectedType]) {
+                categories[selectedType].forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category;
+                    option.textContent = category;
+                    categorySelect.appendChild(option);
+                });
+            }
+        });
+
+        // จัดการการส่งฟอร์ม
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const transaction = {
+                id: currentId++,
+                type: typeSelect.value,
+                amount: parseFloat(document.getElementById('amount').value),
+                category: categorySelect.value,
+                date: document.getElementById('date').value,
+                description: document.getElementById('description').value || ''
+            };
+
+            transactions.push(transaction);
+            form.reset();
+            document.getElementById('date').valueAsDate = new Date();
+            
+            updateDisplay();
+            showSuccessMessage();
+        });
+
+        // กรองรายการ
+        filterType.addEventListener('change', function() {
+            displayTransactions();
+        });
+
+        // แสดงข้อความสำเร็จ
+        function showSuccessMessage() {
+            const btn = document.querySelector('.btn');
+            const originalText = btn.textContent;
+            btn.textContent = '✓ เพิ่มรายการสำเร็จ!';
+            btn.style.background = '#27ae60';
+            
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            }, 2000);
+        }
+
+        // อัพเดทการแสดงผล
+        function updateDisplay() {
+            updateSummary();
+            displayTransactions();
+        }
+
+        // อัพเดทสรุปยอดเงิน
+        function updateSummary() {
+            const income = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            const expense = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+            
+            const balance = income - expense;
+
+            totalIncome.textContent = `฿${income.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`;
+            totalExpense.textContent = `฿${expense.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`;
+            totalBalance.textContent = `฿${balance.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`;
+            
+            // เปลี่ยนสียอดคงเหลือ
+            totalBalance.className = 'balance ' + (balance >= 0 ? 'positive' : 'negative');
+        }
+
+        // แสดงรายการทั้งหมด
+        function displayTransactions() {
+            const filter = filterType.value;
+            let filteredTransactions = transactions;
+            
+            if (filter !== 'all') {
+                filteredTransactions = transactions.filter(t => t.type === filter);
+            }
+
+            if (filteredTransactions.length === 0) {
+                transactionsList.innerHTML = `
+                    <div class="no-transactions">
+                        ${filter === 'all' ? 'ยังไม่มีรายการใดๆ เริ่มต้นโดยการเพิ่มรายการใหม่' : 'ไม่มีรายการในหมวดหมู่นี้'}
+                    </div>
+                `;
+                return;
+            }
+
+            // เรียงลำดับตามวันที่ใหม่สุดก่อน
+            filteredTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            transactionsList.innerHTML = filteredTransactions.map(transaction => `
+                <div class="transaction-item ${transaction.type}">
+                    <div class="transaction-header">
+                        <div>
+                            <span class="transaction-amount ${transaction.type}">
+                                ${transaction.type === 'income' ? '+' : '-'}฿${transaction.amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                            </span>
+                            <span class="transaction-category">${transaction.category}</span>
+                        </div>
+                        <button class="delete-btn" onclick="deleteTransaction(${transaction.id})">ลบ</button>
+                    </div>
+                    ${transaction.description ? `<div class="transaction-description">${transaction.description}</div>` : ''}
+                    <div class="transaction-date">${formatDate(transaction.date)}</div>
+                </div>
+            `).join('');
+        }
+
+        // ลบรายการ
+        function deleteTransaction(id) {
+            if (confirm('คุณต้องการลบรายการนี้หรือไม่?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                updateDisplay();
+            }
+        }
+
+        // จัดรูปแบบวันที่
+        function formatDate(dateString) {
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                locale: 'th-TH'
+            };
+            return new Date(dateString).toLocaleDateString('th-TH', options);
+        }
+
+        // เริ่มต้นการแสดงผล
+        updateDisplay();
+    </script>
+</body>
+</html>
